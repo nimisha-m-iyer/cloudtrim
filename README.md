@@ -76,7 +76,7 @@ Unit tests cover the waste rules. API tests run against a separate database when
 
 ## Debugging notes
 - The health check passed but every query failed. The cause was a double slash in the connection string (`mongodb.net//cloudtrim`), which made the database name `/cloudtrim`. Fixed by correcting the URI.
-- API tests could not connect to the in-memory MongoDB on my Windows machine, so I added `TEST_MONGODB_URI` with a safety check that refuses databases not ending in `_test`.
+- - API tests could not connect to the in-memory MongoDB on my Windows machine, and later failed in CI with "Missing required sub-document 'driver'". The cause was a bug in MongoDB Node driver 7.6 when running under Jest (NODE-7832). I worked around it by passing `runtimeAdapters: { os: require('os') }` in the test connection, and I also added `TEST_MONGODB_URI` with a safety check that refuses databases not ending in `_test`.
 - [Add one frontend bug you found, for example the out-of-order search responses]
 
 ## Use of AI tools
