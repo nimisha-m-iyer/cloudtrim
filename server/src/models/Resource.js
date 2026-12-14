@@ -10,7 +10,7 @@ const resourceSchema = new Schema(
     environment: { type: String, required: true, enum: ENVIRONMENTS },
     status: { type: String, required: true, enum: STATUSES, default: 'running' },
     owner: { type: String, trim: true, default: '', maxlength: 80 },
-    monthlyCost: { type: Number, required: true, min: 0 },
+    monthlyCost: { type: Number, required: true, min: 0, max: 10000000 },
     // Average CPU over the last 14 days (%). null = metric not available (e.g. storage).
     avgCpuUtilization: { type: Number, min: 0, max: 100, default: null },
     // Team reviewed the finding and chose to keep the resource as-is.
@@ -20,7 +20,8 @@ const resourceSchema = new Schema(
 );
 
 // The same resource name cannot be registered twice in one provider/region.
-resourceSchema.index({ name: 1, provider: 1, region: 1 }, { unique: true });
+// The same resource name cannot be registered twice in one provider/region/environment.
+resourceSchema.index({ name: 1, provider: 1, region: 1, environment: 1 }, { unique: true });
 resourceSchema.index({ environment: 1, provider: 1 });
-
+resourceSchema.index({ monthlyCost: -1 }); // the inventory list is always sorted by cost
 module.exports = model('Resource', resourceSchema);
