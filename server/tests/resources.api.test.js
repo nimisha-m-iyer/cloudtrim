@@ -26,7 +26,10 @@ const create = (overrides = {}) => request(app).post('/api/resources').send({ ..
 
 beforeAll(async () => {
   if (!testUri) mongo = await MongoMemoryServer.create();
-  await mongoose.connect(testUri || mongo.getUri());
+    await mongoose.connect(testUri || mongo.getUri(), {
+    // Workaround for a MongoDB driver 7.6 bug under Jest (NODE-7832)
+    runtimeAdapters: { os: require('os') },
+  });
   await Resource.init(); // build the unique index before testing duplicates
   await Resource.deleteMany({});
 }, 600000);
