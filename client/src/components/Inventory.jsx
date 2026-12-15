@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { api, money } from '../api';
 
 const LABELS = { ORPHANED: 'Orphaned', IDLE: 'Idle', OVERSIZED: 'Oversized', NO_OWNER: 'No owner' };
@@ -8,15 +8,18 @@ export default function Inventory({ version, onEdit }) {
   const [page, setPage] = useState(1);
   const [result, setResult] = useState(null);
   const [error, setError] = useState('');
+  const latest = useRef(0); // number of the newest request
 
   const load = useCallback(async () => {
+    const id = ++latest.current;
     try {
       const res = await api.list({ ...filters, page });
+      if (id !== latest.current) return; // a newer request started, ignore this old answer
       if (page > res.meta.pages) return setPage(res.meta.pages);
       setResult(res);
       setError('');
     } catch (e) {
-      setError(e.message);
+      if (id === latest.current) setError(e.message);
     }
   }, [filters, page]);
 
