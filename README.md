@@ -95,7 +95,8 @@ docker compose up --build
 Open a second terminal in the same folder and load the sample data:
 
 ```bash
-docker compose exec server node src/seed.js
+cd C:\Users\HP\cloudtrim
+dir docker-compose.yml
 ```
 
 Open **http://localhost:8080**. The sample data has 12 resources costing $3,109 per month, with $1,358 that could be saved.
