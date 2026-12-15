@@ -82,32 +82,40 @@ cloudtrim/
 
 ## Setup and run
 
-### Option 1: Docker (easiest)
+### Step 1: Get the code (needed for both options)
 
-You need [Docker Desktop](https://www.docker.com/products/docker-desktop/).
+You need [Git](https://git-scm.com/downloads). Open a terminal and run:
 
 ```bash
 git clone https://github.com/nimisha-m-iyer/cloudtrim.git
 cd cloudtrim
+```
+
+All the commands below are run from inside this `cloudtrim` folder.
+
+### Option 1: Docker (easiest)
+
+You need [Docker Desktop](https://www.docker.com/products/docker-desktop/), and it must be running.
+
+```bash
 docker compose up --build
 ```
 
-Open a second terminal in the same folder and load the sample data:
+Wait until the logs settle, then open a **second terminal**, go to the same `cloudtrim` folder, and load the sample data:
 
 ```bash
-cd C:\Users\HP\cloudtrim
-dir docker-compose.yml
+docker compose exec server node src/seed.js
 ```
 
 Open **http://localhost:8080**. The sample data has 12 resources costing $3,109 per month, with $1,358 that could be saved.
 
-To stop: press `Ctrl+C`, then run `docker compose down`.
+To stop: press `Ctrl+C` in the first terminal, then run `docker compose down`.
 
 ### Option 2: Run on your computer
 
 You need [Node.js](https://nodejs.org/) 22 and a MongoDB database (a free [MongoDB Atlas](https://www.mongodb.com/atlas) cluster works).
 
-**1. Start the backend**
+**1. Start the backend** (from the `cloudtrim` folder)
 
 ```bash
 cd server
@@ -122,7 +130,7 @@ npm run seed      # adds the sample data
 npm run dev       # API runs on http://localhost:5000
 ```
 
-**2. Start the frontend** (in a new terminal)
+**2. Start the frontend** (open a new terminal, go to the `cloudtrim` folder)
 
 ```bash
 cd client
