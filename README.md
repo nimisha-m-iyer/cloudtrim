@@ -180,7 +180,7 @@ I also used Claude as a general assistant to plan the project in phases and to d
 - **What I asked Code0:** "Review `Inventory.jsx` for bugs, such as slow responses arriving out of order."
 - **How it helped:** It found eight points. The most useful one was a real race condition: when someone types in the search box quickly, an older slow response can arrive last and overwrite the newer results. It also noticed that the Keep and Delete buttons stay clickable while a request is running.
 - **What I checked myself:** I tested each point instead of trusting it. Two were wrong: changing the page number already triggers a reload (so no extra refetch is needed), and its proposed cancel code returns the cleanup function from inside an async function, so it would never cancel anything. Two more did not apply: each resource has at most one finding of each type, and React already escapes text, so there is no XSS risk.
-- **Result:** [Write one or two sentences: which fix you applied for the out-of-order responses and how you tested it, for example by slowing the network in browser DevTools and typing quickly.]
+- **Result:** I fixed the race condition by numbering every request and ignoring any answer that is not from the newest one. To test it, I temporarily made one-letter searches slow, typed `w` and then `e`, and saw the old results for `w` replace the correct results for `we`. After the fix, the table stayed correct. I removed the temporary delay afterwards.
 
 ### 3. Finding missing tests
 
