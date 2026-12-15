@@ -120,6 +120,7 @@ You need [Node.js](https://nodejs.org/) 22 and a MongoDB database (a free [Mongo
 ```bash
 cd server
 cp .env.example .env
+notepad .env
 ```
 
 Open `.env` and fill in your values. At minimum, set `MONGODB_URI` to your database address.
@@ -142,6 +143,7 @@ cd client
 npm install
 npm run dev       # app runs on http://localhost:5173
 ```
+Please be careful to remove the "#" comments before copying to cmd.
 
 Open **http://localhost:5173**.
 
