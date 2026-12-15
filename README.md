@@ -122,7 +122,12 @@ cd server
 cp .env.example .env
 ```
 
-Open `.env` and fill in your values. At minimum, set `MONGODB_URI` to your database address. Then:
+Open `.env` and fill in your values. At minimum, set `MONGODB_URI` to your database address.
+Set `MONGODB_URI` to your database address, for example:
+- a free MongoDB Atlas address: `mongodb+srv://USER:PASSWORD@YOUR-CLUSTER.mongodb.net/cloudtrim?retryWrites=true&w=majority`
+- or a MongoDB running on your own computer: `mongodb://127.0.0.1:27017/cloudtrim`
+
+The database name at the end must be `cloudtrim`, with one slash before it. Then:
 
 ```bash
 npm install
