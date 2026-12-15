@@ -9,7 +9,7 @@
 
 **CloudTrim helps you find and cut wasted cloud spending.**
 
-Companies often pay for cloud servers, disks and databases that nobody uses. CloudTrim keeps a list of these resources, spots the wasteful ones, and shows how much money you could save every month.
+Companies often pay for cloud servers, disks and databases that sometimes nobody uses. CloudTrim keeps a list of these resources, spots the wasteful ones, and shows how much money you could save every month.
 
 ![Dashboard](docs/screenshots/dashboard.png)
 
@@ -164,11 +164,12 @@ Bad input returns a clear error message, and validation errors say which field i
 
 ## AI development experience (Code0)
 
-I used the Code0 VS Code extension to understand my own code, review it for problems, and find gaps in my tests. I treated every suggestion as a draft: I read it, checked it against how my app really works, and tested it before keeping anything. Some suggestions were wrong or didn't apply, and I rejected those.
+I used the Code0 VS Code extension to understand my own code, review it for problems, and find gaps in my tests. I treated every suggestion as a draft, I read it, checked it against how my app really works, and tested it before keeping anything. Some suggestions were wrong or didn't apply, and I rejected those and implemented the useful ones.
 
-I also used Claude as a general assistant to plan the project in phases and to debug setup problems (Vite, Docker, CI).
+I also used Claude as a general assistant to debug setup problems (Vite, Docker, CI) and code.
 
 ### 1. Understanding and reviewing the database model
+I used the freemodels in codezero.
 
 - **What I asked Code0:** "Explain `server/src/models/Resource.js` line by line, then suggest any missing validations or indexes, and explain why each would help."
 - **How it helped:** It explained every line of the model. It also noticed that my unique index only used name, provider and region, so a development and a production copy of the same server name in the same region would wrongly block each other. It also suggested extra indexes and validations.
@@ -185,16 +186,16 @@ I also used Claude as a general assistant to plan the project in phases and to d
 ### 3. Finding missing tests
 
 - **What I asked Code0:** "Look at `resources.api.test.js` and `resourceController.js`. Which important cases are not tested?"
-- **How it helped:** [What it listed.]
-- **What I checked myself:** [Which cases you confirmed were really missing, and which you rejected.]
-- **Result:** [Which tests you added, and the new test count.]
+- **How it helped:** It compared my API tests with the controller and listed cases I had not covered: requests for ids that do not exist, combined filters, validation limits, pagination edge cases, and analyzer cases for databases and network resources.
+- **What I checked myself:** I opened the tests and the controller and checked each point. Some were wrong. It said the dismiss endpoint was untested and listed it as a POST route, but the real route is PATCH and my update test already used it. It also said the "Only wasteful" checkbox might not refetch, but changing any filter reloads the list. I skipped ideas like floating-point rounding on huge datasets, because they add little for this app.
+- **Result:** I added four tests: a 404 for every route when the id does not exist, a combined provider and environment filter, validation errors for a name over 100 characters and an unknown resource type, and dismissing twice to turn the warning back on. The suite went from 23 to 27 tests and all pass. 
 
 ### 4. Reviewing the add and edit form
 
 - **What I asked Code0:** "Review `ResourceForm.jsx` for bugs and usability problems, such as the number fields, error messages and what happens while saving."
-- **How it helped:** [What it found.]
-- **What I checked myself:** [How you tried it in the browser.]
-- **Result:** [What you changed, or why you left it.]
+- **How it helped:** Code0 read the file and gave a long list, but most of it was wrong. One point was useful: the CPU field has no maximum of 100, so the browser accepts values the server rejects. It also correctly noted that the Save button is disabled while saving. It did not notice that old error messages stay on screen after the user starts correcting the form. I found that while testing.
+- **What I checked myself:** I compared each claim with the real file and tried the form in the browser. Its main "bug" was wrong: it said the number fields carry an options object, but those fields have no options, so they start empty as intended. It also listed problems that belong to `Inventory.jsx` (the search delay, an unused action function, page buttons) and an unused import that does not exist in this file. In the browser I added a duplicate resource to see the error, started editing the name, and typed 150 into the CPU field.
+- **Result:** I made two changes. Error messages now disappear as soon as the user starts correcting the form, and the CPU field now blocks values above 100 in the browser as well as on the server. I did not change the rest, because those suggestions were wrong or did not apply to this file.
 
 ## Problems I solved
 
@@ -206,8 +207,7 @@ I also used Claude as a general assistant to plan the project in phases and to d
 - There is no login, so anyone who opens the app can change the data.
 - Resources are typed in by hand. It does not connect to real cloud accounts or billing data.
 - Costs are in US dollars only.
-- The waste rules are simple and based on CPU use, status and owner. They don't look at history over time.
-- [Keep this line only if you did not fix the out-of-order search bug: On a very slow connection, search results can briefly show older results.]
+- The waste rules are simple and based on CPU use, status and owner.   They  don't look at history over time.
 
 ## Ideas for the future
 
